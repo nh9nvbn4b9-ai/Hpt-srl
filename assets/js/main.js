@@ -27,9 +27,11 @@
 
   /* ---------------------------------------------------------
      HERO — animazione del video guidata dal mouse
-     Il mouse che scorre sopra l'animazione (da sinistra a destra)
-     la fa avanzare; su touch si trascina il dito in orizzontale.
-     Lo scroll della pagina non la influenza.
+     - Computer: qualsiasi movimento del mouse sopra l'animazione
+       (su, giù, destra, sinistra) la fa solo andare avanti.
+     - Telefono: animazione a schermo intero; la fa avanzare solo lo
+       scorrimento orizzontale del dito (quello verticale scorre la pagina).
+     Arrivata alla fine riparte dall'inizio con una breve dissolvenza.
      --------------------------------------------------------- */
   const hero = $('#home');
   const stage = $('.hero__stage', hero);
@@ -38,22 +40,30 @@
   const ambient = $('.hero__ambient', hero);
   const actx = ambient.getContext('2d');
   const capText = $('.hero__cap-text', hero);
+  const capIcon = $('.hero__cap-icon use', hero);
 
   const FRAME_COUNT = 121;
-  const FOCUS_Y = 0.4; // punto focale verticale del video (l'auto)
   const framePath = (i) => `assets/frames/f${String(i).padStart(3, '0')}.webp`;
   const frames = new Array(FRAME_COUNT);
   const loaded = new Uint8Array(FRAME_COUNT);
+  const isWide = window.matchMedia('(min-width: 1024px)');
 
   const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   // Unica scritta sull'animazione: indica come usarla (mouse o dito)
-  if (!canHover) capText.textContent = 'Scorri il dito orizzontalmente';
+  if (canHover) capIcon.setAttribute('href', '#i-pointer');
+  else capText.textContent = 'Scorri il dito orizzontalmente';
 
-  let target = 0;   // posizione richiesta dal mouse (0..1)
-  let current = 0;  // posizione ammorbidita
-  let drawnFrame = -1;
+  // Il progresso cresce sempre: il fotogramma è la sua parte decimale
+  let target = 0;   // dove deve arrivare l'animazione
+  let current = 0;  // dove si trova (ammorbidito)
+  let drawnKey = -1;
   let lastValue = -1;
   let rafId = 0;
+
+  const MOUSE_PX_PER_LOOP = 1000; // px di movimento del mouse per un'animazione completa
+  const TOUCH_SCREENS_PER_LOOP = 1.3; // larghezze di schermo da scorrere col dito
+  const MAX_LEAD = 0.2;  // quanto può "accumularsi" in anticipo: si ferma poco dopo il mouse
+  const BLEND = 0.06;    // ultima parte dell'animazione: dissolvenza verso l'inizio
 
   // Ordine di caricamento: prima una copertura grossolana, poi i dettagli
   const loadOrder = (() => {
@@ -77,7 +87,7 @@
     return -1;
   };
 
-  // Disegna l'immagine "a copertura" con un punto focale
+  // Disegna l'immagine "a copertura" con un punto focale verticale
   const drawCover = (context, img, cw, ch, focusY) => {
     const iw = img.naturalWidth;
     const ih = img.naturalHeight;
@@ -90,16 +100,25 @@
   };
 
   const render = () => {
-    const idx = Math.round(current * (FRAME_COUNT - 1));
+    const p = current - Math.floor(current);
+    const idx = Math.min(FRAME_COUNT - 1, Math.round(p * (FRAME_COUNT - 1)));
     const show = nearestLoaded(idx);
-    if (show !== -1 && show !== drawnFrame) {
-      const img = frames[show];
-      drawCover(ctx, img, canvas.width, canvas.height, FOCUS_Y);
-      drawCover(actx, img, ambient.width, ambient.height, FOCUS_Y);
-      drawnFrame = show;
+    const first = nearestLoaded(0);
+    const blend = p > 1 - BLEND && first !== -1 ? (p - (1 - BLEND)) / BLEND : 0;
+    const key = show * 100 + Math.round(blend * 20);
+    if (show !== -1 && key !== drawnKey) {
+      const focus = isWide.matches ? 0.4 : 0.5;
+      drawCover(ctx, frames[show], canvas.width, canvas.height, focus);
+      if (blend > 0) {
+        ctx.globalAlpha = blend;
+        drawCover(ctx, frames[first], canvas.width, canvas.height, focus);
+        ctx.globalAlpha = 1;
+      }
+      drawCover(actx, frames[show], ambient.width, ambient.height, 0.4);
+      drawnKey = key;
       if (!stage.classList.contains('is-ready')) stage.classList.add('is-ready');
     }
-    const value = Math.round(current * 100);
+    const value = Math.round(p * 100);
     if (value !== lastValue) { lastValue = value; stage.setAttribute('aria-valuenow', String(value)); }
   };
 
@@ -124,10 +143,12 @@
     }
     render();
   };
+  const kick = () => { if (!rafId) rafId = requestAnimationFrame(tick); };
 
-  const setTarget = (v) => {
-    target = clamp(v, 0, 1);
-    if (!rafId) rafId = requestAnimationFrame(tick);
+  // Avanza sempre in avanti, senza accumulare troppo anticipo
+  const advance = (amount) => {
+    target = Math.min(target + amount, current + MAX_LEAD);
+    kick();
   };
 
   const loadFrames = () => {
@@ -155,41 +176,43 @@
     canvas.height = Math.max(1, Math.round(stage.clientHeight * dpr));
     ambient.width = 48;
     ambient.height = 48;
-    drawnFrame = -1;
+    drawnKey = -1;
     render();
   };
 
-  // Mouse: la posizione orizzontale sopra l'animazione decide il fotogramma
-  const fromPointerX = (clientX) => {
-    const r = stage.getBoundingClientRect();
-    const pad = r.width * 0.03; // margine ai bordi per raggiungere inizio e fine
-    return (clientX - r.left - pad) / (r.width - pad * 2);
-  };
+  // Mouse: conta la strada percorsa in qualsiasi direzione
+  let lastMouse = null;
   stage.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse' || e.pointerType === 'pen') setTarget(fromPointerX(e.clientX));
+    if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    if (lastMouse) {
+      const dist = Math.hypot(e.clientX - lastMouse.x, e.clientY - lastMouse.y);
+      if (dist < 200) advance(dist / MOUSE_PX_PER_LOOP);
+    }
+    lastMouse = { x: e.clientX, y: e.clientY };
   });
+  stage.addEventListener('pointerleave', () => { lastMouse = null; });
 
-  // Touch: trascinamento orizzontale relativo (lo scroll verticale resta libero)
-  let drag = null;
+  // Dito: conta solo lo spostamento orizzontale (verso destra o sinistra)
+  let touchX = null;
   stage.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch') drag = { x: e.clientX, start: target, w: stage.clientWidth };
+    if (e.pointerType === 'touch') touchX = e.clientX;
   });
   stage.addEventListener('pointermove', (e) => {
-    if (drag && e.pointerType === 'touch') setTarget(drag.start + (e.clientX - drag.x) / (drag.w * 1.3));
+    if (e.pointerType !== 'touch' || touchX === null) return;
+    advance(Math.abs(e.clientX - touchX) / (stage.clientWidth * TOUCH_SCREENS_PER_LOOP));
+    touchX = e.clientX;
   });
-  ['pointerup', 'pointercancel'].forEach((type) => stage.addEventListener(type, () => { drag = null; }));
+  ['pointerup', 'pointercancel'].forEach((type) => stage.addEventListener(type, () => { touchX = null; }));
 
-  // Tastiera: frecce, Inizio e Fine
+  // Tastiera: le frecce fanno avanzare l'animazione
   stage.addEventListener('keydown', (e) => {
-    const steps = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05 };
-    if (e.key in steps) setTarget(target + steps[e.key]);
-    else if (e.key === 'Home') setTarget(0);
-    else if (e.key === 'End') setTarget(1);
-    else return;
+    if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) return;
     e.preventDefault();
+    advance(0.05);
   });
 
   window.addEventListener('resize', sizeCanvas);
+  isWide.addEventListener('change', sizeCanvas);
   if ('ResizeObserver' in window) new ResizeObserver(sizeCanvas).observe(stage);
   sizeCanvas();
   loadFrames();

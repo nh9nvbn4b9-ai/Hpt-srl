@@ -385,12 +385,12 @@ body::before {
   background: var(--ink);
   color: var(--white);
 }
+/* Telefono/tablet: animazione a schermo intero, testo sovrapposto in basso */
 .hero__inner {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: calc(100svh - env(safe-area-inset-top, 0px));
+  height: 100vh;
+  height: calc(100svh - env(safe-area-inset-top, 0px));
+  min-height: 560px;
   overflow: hidden;
   isolation: isolate;
 }
@@ -418,20 +418,17 @@ body::before {
 }
 
 .hero__layout {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+  position: absolute;
+  inset: 0;
 }
 
 /* Il riquadro dell'animazione: si controlla con il mouse (o il dito) */
 .hero__stage {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 340px;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   background: #1b1e22;
-  cursor: ew-resize;
-  touch-action: pan-y;
+  touch-action: pan-y; /* il dito in verticale scorre la pagina, in orizzontale l'animazione */
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -443,8 +440,8 @@ body::before {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(to bottom, rgba(12, 13, 16, 0.55) 0%, rgba(12, 13, 16, 0) 24%),
-    linear-gradient(to top, var(--ink) 0%, rgba(12, 13, 16, 0.55) 16%, rgba(12, 13, 16, 0) 36%);
+    linear-gradient(to bottom, rgba(12, 13, 16, 0.55) 0%, rgba(12, 13, 16, 0) 22%),
+    linear-gradient(to top, rgba(12, 13, 16, 0.96) 0%, rgba(12, 13, 16, 0.78) 24%, rgba(12, 13, 16, 0) 46%);
 }
 .hero__canvas,
 .hero__poster {
@@ -500,27 +497,42 @@ body::before {
 html:not(.js) .hero__ui { display: none; }
 
 .hero__copy {
-  position: relative;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 2;
-  padding: 4px var(--gutter) calc(36px + env(safe-area-inset-bottom, 0px));
+  padding: 0 var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none; /* i gesti sul testo arrivano all'animazione */
 }
+.hero__actions .btn { pointer-events: auto; }
 .hero__title {
-  margin-top: 14px;
-  font-size: clamp(2.5rem, 10.5vw, 5.4rem);
+  margin-top: 10px;
+  font-size: clamp(2.2rem, 9.4vw, 3.4rem);
   text-wrap: balance;
 }
 .hero__lead {
   max-width: 34em;
-  margin-top: 16px;
-  font-size: clamp(1rem, 1.2vw + 0.7rem, 1.2rem);
+  margin-top: 10px;
+  font-size: clamp(0.95rem, 0.6vw + 0.85rem, 1.2rem);
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.8);
 }
 .hero__actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 10px;
-  margin-top: 26px;
+  margin-top: 18px;
+}
+@media (max-width: 599px) {
+  .hero__call { width: 54px; padding: 0; flex: none; }
+  .hero__call .btn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 /* Effetto "glass": lente di vetro che segue il mouse sul testo */
@@ -615,14 +627,10 @@ html:not(.js) .hero__ui { display: none; }
 .hero.is-scrolled .hero__hint { opacity: 0; pointer-events: none; }
 
 @media (min-width: 1024px) {
-  .hero__inner {
-    display: block;
-    height: 100vh;
-    height: calc(100svh - env(safe-area-inset-top, 0px));
-    min-height: 640px;
-  }
+  .hero__inner { min-height: 640px; }
   .hero__layout {
     position: relative;
+    inset: auto;
     height: 100%;
     max-width: calc(var(--container) + var(--gutter) * 2);
     margin-inline: auto;
@@ -633,8 +641,9 @@ html:not(.js) .hero__ui { display: none; }
     gap: clamp(32px, 5vw, 80px);
   }
   .hero__stage {
+    position: relative;
+    inset: auto;
     order: 2;
-    min-height: 0;
     height: min(100%, 880px);
     aspect-ratio: 4 / 5;
     box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
@@ -647,17 +656,26 @@ html:not(.js) .hero__ui { display: none; }
       linear-gradient(to top, rgba(12, 13, 16, 0.55), rgba(12, 13, 16, 0) 26%);
   }
   .hero__ui { top: 20px; left: 20px; right: 20px; }
-  .hero__copy { order: 1; padding: 0; }
-  .hero__title { font-size: clamp(3rem, 5.2vw, 5.6rem); }
+  .hero__copy {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    order: 1;
+    padding: 0;
+    pointer-events: auto;
+  }
+  .hero__title { margin-top: 14px; font-size: clamp(3rem, 5.2vw, 5.6rem); }
+  .hero__lead { margin-top: 16px; }
+  .hero__actions { flex-wrap: wrap; margin-top: 26px; }
   .js .hero__hint { display: inline-flex; }
 }
 
 @media (max-width: 1023px) and (max-height: 700px) {
-  .hero__title { font-size: clamp(2.1rem, 9vw, 3rem); }
-  .hero__lead { font-size: 0.95rem; margin-top: 10px; }
-  .hero__actions { margin-top: 18px; }
+  .hero__title { font-size: clamp(2rem, 8.6vw, 2.8rem); }
+  .hero__lead { display: none; }
   .hero__actions .btn--lg { min-height: 48px; }
-  .hero__stage { min-height: 300px; }
+  .hero__call { width: 48px; }
 }
 
 @media (min-width: 1024px) and (max-height: 720px) {

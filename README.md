@@ -5,8 +5,11 @@ Sito one-page di HPT S.r.l., che si occupa di compravendita e noleggio auto a Te
 
 ## Sezioni (dall'alto verso il basso)
 
-1. **Home**: un'animazione del video che avanza muovendo il mouse sopra di essa, da sinistra a destra. L'avanzamento è ammorbidito e ha una velocità massima. Su telefono si trascina il dito in orizzontale e si può usare anche la tastiera (frecce). Lo scroll della pagina non la fa avanzare. C'è anche il pulsante "Visita il concessionario".
-   Passando il mouse sul testo compare una lente di vetro (effetto "glass") che lo ingrandisce.
+1. **Home**: animazione del video comandata dal movimento, che va solo in avanti e a fine corsa ricomincia con una dissolvenza. Lo scroll della pagina non la fa avanzare.
+   - Su computer la fa avanzare qualsiasi movimento del mouse sopra di essa (su, giù, destra, sinistra).
+   - Su telefono è a schermo intero e la fa avanzare solo lo scorrimento orizzontale del dito; quello verticale scorre la pagina.
+   - Sulla Home c'è il pulsante "Visita il concessionario".
+   - Su computer, passando il mouse sul testo compare una lente di vetro (effetto "glass") che lo ingrandisce.
 2. **Servizi**: compravendita, noleggio a breve termine e noleggio a lungo termine.
 3. **Chi siamo**: presentazione dell'azienda.
 4. **Visita il concessionario**: per ora mostra "Arriverà presto".
