@@ -199,8 +199,17 @@ button { font: inherit; color: inherit; }
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 100;
-  height: var(--header-h);
+  height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
   color: var(--white);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 101;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--ink);
 }
 .header::before {
   content: "";
@@ -334,7 +343,7 @@ button { font: inherit; color: inherit; }
     flex-direction: column;
     justify-content: space-between;
     gap: 32px;
-    padding: calc(var(--header-h) + 16px) var(--gutter) calc(28px + env(safe-area-inset-bottom));
+    padding: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 16px) var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px));
     background: var(--ink);
     overflow-y: auto;
     opacity: 0;
@@ -379,9 +388,9 @@ button { font: inherit; color: inherit; }
 }
 .hero__sticky {
   position: sticky;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   height: 100vh;
-  height: 100svh;
+  height: calc(100svh - env(safe-area-inset-top, 0px));
   overflow: hidden;
   isolation: isolate;
 }
@@ -1264,8 +1273,8 @@ button { font: inherit; color: inherit; }
    ========================================================= */
 .fab {
   position: fixed;
-  right: 18px;
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 90;
   display: grid;
   place-items: center;

@@ -269,7 +269,8 @@
      Mappa Google caricata solo su richiesta (privacy)
      --------------------------------------------------------- */
   const map = $('#map');
-  $('#map-load').addEventListener('click', () => {
+  const mapBtn = $('#map-load');
+  if (map && map.dataset.src && mapBtn) mapBtn.addEventListener('click', () => {
     const iframe = document.createElement('iframe');
     iframe.src = map.dataset.src;
     iframe.title = 'Mappa: HPT S.r.l., Viale A. de Paulis Fedele 9C, Teramo';
