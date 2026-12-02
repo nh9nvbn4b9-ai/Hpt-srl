@@ -37,11 +37,7 @@
   const ctx = canvas.getContext('2d');
   const ambient = $('.hero__ambient', hero);
   const actx = ambient.getContext('2d');
-  const capEl = $('.hero__caption', hero);
-  const capNum = $('.hero__cap-num', hero);
   const capText = $('.hero__cap-text', hero);
-  const trackFill = $('.hero__track span', hero);
-  const trackThumb = $('.hero__track i', hero);
 
   const FRAME_COUNT = 121;
   const FOCUS_Y = 0.4; // punto focale verticale del video (l'auto)
@@ -50,17 +46,12 @@
   const loaded = new Uint8Array(FRAME_COUNT);
 
   const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const CAPTIONS = [
-    { from: 0, num: '', text: canHover ? 'Passa il mouse sull’animazione' : 'Trascina il dito sull’animazione' },
-    { from: 0.12, num: '1/3', text: 'Ogni dettaglio conta' },
-    { from: 0.56, num: '2/3', text: 'Pronta per la strada' },
-    { from: 0.86, num: '3/3', text: 'Ti aspettiamo a Teramo' },
-  ];
+  // Unica scritta sull'animazione: indica come usarla (mouse o dito)
+  if (!canHover) capText.textContent = 'Scorri il dito orizzontalmente';
 
   let target = 0;   // posizione richiesta dal mouse (0..1)
   let current = 0;  // posizione ammorbidita
   let drawnFrame = -1;
-  let capIndex = 0;
   let lastValue = -1;
   let rafId = 0;
 
@@ -98,21 +89,6 @@
     context.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
   };
 
-  const updateCaption = (p) => {
-    let i = 0;
-    CAPTIONS.forEach((c, k) => { if (p >= c.from) i = k; });
-    if (i === capIndex) return;
-    capIndex = i;
-    const c = CAPTIONS[i];
-    capNum.textContent = c.num;
-    capNum.hidden = !c.num;
-    capText.textContent = c.text;
-    capEl.classList.remove('is-swap');
-    void capEl.offsetWidth; // riavvia l'animazione della didascalia
-    capEl.classList.add('is-swap');
-    stage.setAttribute('aria-valuetext', i === 0 ? 'Inizio' : c.text);
-  };
-
   const render = () => {
     const idx = Math.round(current * (FRAME_COUNT - 1));
     const show = nearestLoaded(idx);
@@ -123,9 +99,6 @@
       drawnFrame = show;
       if (!stage.classList.contains('is-ready')) stage.classList.add('is-ready');
     }
-    updateCaption(current);
-    trackFill.style.transform = `scaleX(${current.toFixed(4)})`;
-    trackThumb.style.left = `${(current * 100).toFixed(2)}%`;
     const value = Math.round(current * 100);
     if (value !== lastValue) { lastValue = value; stage.setAttribute('aria-valuenow', String(value)); }
   };

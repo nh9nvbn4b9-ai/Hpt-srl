@@ -485,11 +485,6 @@ body::before {
   font-weight: 600;
   white-space: nowrap;
 }
-.hero__caption.is-swap { animation: cap-in 0.45s var(--ease); }
-@keyframes cap-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
 .hero__cap-icon {
   display: grid;
   place-items: center;
@@ -500,46 +495,9 @@ body::before {
   background: var(--accent);
 }
 .hero__cap-icon .icon { width: 16px; height: 16px; }
-.hero__cap-num {
-  font-family: var(--font-display);
-  font-stretch: 110%;
-  font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.6);
-}
 .hero__cap-text { overflow: hidden; text-overflow: ellipsis; }
 
-.hero__track {
-  position: absolute;
-  left: var(--gutter);
-  right: var(--gutter);
-  bottom: 14px;
-  z-index: 2;
-  height: 3px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.18);
-  pointer-events: none;
-}
-.hero__track span {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--accent);
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-}
-.hero__track i {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 13px;
-  height: 13px;
-  margin: -6.5px 0 0 -6.5px;
-  border-radius: 50%;
-  background: var(--white);
-  box-shadow: 0 0 0 4px rgba(224, 34, 46, 0.4);
-}
-html:not(.js) .hero__ui,
-html:not(.js) .hero__track { display: none; }
+html:not(.js) .hero__ui { display: none; }
 
 .hero__copy {
   position: relative;
@@ -689,7 +647,6 @@ html:not(.js) .hero__track { display: none; }
       linear-gradient(to top, rgba(12, 13, 16, 0.55), rgba(12, 13, 16, 0) 26%);
   }
   .hero__ui { top: 20px; left: 20px; right: 20px; }
-  .hero__track { left: 24px; right: 24px; bottom: 24px; }
   .hero__copy { order: 1; padding: 0; }
   .hero__title { font-size: clamp(3rem, 5.2vw, 5.6rem); }
   .js .hero__hint { display: inline-flex; }
