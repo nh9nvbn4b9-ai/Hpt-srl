@@ -63,6 +63,7 @@
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-swipe" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M2 12h20"/></symbol>
     <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
     <symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
@@ -110,58 +111,41 @@
   </header>
 
   <main>
-    <!-- ============ HOME / HERO (scroll-driven) ============ -->
+    <!-- ============ HOME / HERO (animazione guidata dal mouse) ============ -->
     <section class="hero" id="home" aria-label="Home">
-      <div class="hero__sticky">
+      <div class="hero__inner">
         <canvas class="hero__ambient" aria-hidden="true"></canvas>
         <div class="hero__shade" aria-hidden="true"></div>
 
         <div class="hero__layout">
-          <div class="hero__stage">
+          <div class="hero__stage" tabindex="0" role="slider" aria-label="Animazione dell'auto: muovi il mouse sopra l'immagine o usa le frecce per farla avanzare" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Inizio">
             <img class="hero__poster" src="assets/frames/f000.webp" alt="" width="720" height="1280">
-            <canvas class="hero__canvas" role="img" aria-label="Animazione: un'auto sportiva si scompone nei suoi componenti e si ricompone mentre scorri la pagina"></canvas>
+            <canvas class="hero__canvas" aria-hidden="true"></canvas>
+            <div class="hero__ui" aria-hidden="true">
+              <p class="hero__caption">
+                <span class="hero__cap-icon"><svg class="icon"><use href="#i-swipe"/></svg></span>
+                <span class="hero__cap-num" hidden></span>
+                <span class="hero__cap-text">Passa il mouse sull’animazione</span>
+              </p>
+            </div>
+            <div class="hero__track" aria-hidden="true"><span></span><i></i></div>
           </div>
 
           <div class="hero__copy">
-            <div class="hero__step" data-in="-1" data-out="0.13">
-              <p class="eyebrow eyebrow--light"><span class="dot"></span>Concessionario auto · Teramo</p>
-              <h1 class="hero__title">La tua prossima auto <span class="accent">inizia qui.</span></h1>
-              <p class="hero__lead">HPT S.r.l.: compravendita di veicoli e noleggio a breve e lungo termine, con la cura di chi conosce ogni dettaglio.</p>
-              <div class="hero__actions">
-                <a class="btn btn--primary btn--lg" href="#visita">Visita il concessionario<svg class="icon"><use href="#i-arrow"/></svg></a>
-                <a class="btn btn--ghost btn--lg" href="tel:+393505294677"><svg class="icon"><use href="#i-phone"/></svg>Chiama ora</a>
-              </div>
-            </div>
-
-            <div class="hero__step" data-in="0.19" data-out="0.53">
-              <p class="hero__num">01 / 03</p>
-              <h2 class="hero__title hero__title--md">Ogni dettaglio <span class="accent">conta.</span></h2>
-              <p class="hero__lead">Guardiamo oltre la carrozzeria: dietro ogni auto ci sono cura, attenzione e trasparenza.</p>
-            </div>
-
-            <div class="hero__step" data-in="0.6" data-out="0.84">
-              <p class="hero__num">02 / 03</p>
-              <h2 class="hero__title hero__title--md">Pronta per <span class="accent">la strada.</span></h2>
-              <p class="hero__lead">Scegli tu come guidarla: acquisto oppure noleggio, per qualche giorno o per qualche anno.</p>
-            </div>
-
-            <div class="hero__step" data-in="0.89" data-out="9">
-              <p class="hero__num">03 / 03</p>
-              <h2 class="hero__title hero__title--md">Ti aspettiamo <span class="accent">a Teramo.</span></h2>
-              <p class="hero__lead">Viale A. de Paulis Fedele, 9C — dal lunedì al sabato, <span class="nowrap">09:00–18:00</span>.</p>
-              <div class="hero__actions">
-                <a class="btn btn--primary btn--lg" href="#visita">Visita il concessionario<svg class="icon"><use href="#i-arrow"/></svg></a>
-                <a class="btn btn--ghost btn--lg" href="#servizi">Scopri i servizi</a>
-              </div>
+            <p class="eyebrow eyebrow--light"><span class="dot"></span>Concessionario auto · Teramo</p>
+            <h1 class="hero__title">La tua prossima auto <span class="accent">inizia qui.</span></h1>
+            <p class="hero__lead">HPT S.r.l.: compravendita di veicoli e noleggio a breve e lungo termine, con la cura di chi conosce ogni dettaglio.</p>
+            <div class="hero__actions">
+              <a class="btn btn--primary btn--lg" href="#visita">Visita il concessionario<svg class="icon"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn--ghost btn--lg" href="tel:+393505294677"><svg class="icon"><use href="#i-phone"/></svg>Chiama ora</a>
             </div>
           </div>
         </div>
 
-        <div class="hero__hint" aria-hidden="true">
-          <span class="hero__mouse"><span></span></span>
+        <a class="hero__hint" href="#servizi">
+          <span class="hero__mouse" aria-hidden="true"><span></span></span>
           Scorri per scoprire
-        </div>
-        <div class="hero__progress" aria-hidden="true"><span></span></div>
+        </a>
       </div>
     </section>
 
