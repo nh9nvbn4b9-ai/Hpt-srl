@@ -716,26 +716,6 @@ html:not(.js) .hero__ui { display: none; }
 }
 .js .reveal.is-visible { opacity: 1; transform: none; }
 
-/* ---------- AI tag ---------- */
-.ai-tag {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(12, 13, 16, 0.55);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.ai-tag--corner { top: auto; bottom: 14px; right: 14px; }
-.visit .ai-tag--corner { right: auto; left: 14px; }
-
 /* =========================================================
    SERVIZI
    ========================================================= */
@@ -1150,23 +1130,23 @@ html:not(.js) .hero__ui { display: none; }
   min-height: 420px;
   overflow: hidden;
   border-radius: var(--radius);
-  background: var(--ink-2);
   isolation: isolate;
-}
-.map__bg {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  /* sfondo grafico "a cartina": griglia di isolati e due strade */
+  background-color: #171a20;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(224, 34, 46, 0.22), rgba(224, 34, 46, 0) 38%),
+    linear-gradient(28deg, transparent 49.2%, rgba(255, 255, 255, 0.1) 49.4% 50.6%, transparent 50.8%),
+    linear-gradient(-62deg, transparent 49.5%, rgba(255, 255, 255, 0.07) 49.6% 50.4%, transparent 50.5%),
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: auto, auto, auto, 44px 44px, 44px 44px;
 }
 .map::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(to top, rgba(12, 13, 16, 0.88), rgba(12, 13, 16, 0.35));
+  background: linear-gradient(to top, rgba(12, 13, 16, 0.7), rgba(12, 13, 16, 0));
 }
 .map__overlay {
   position: absolute;
@@ -1207,9 +1187,7 @@ html:not(.js) .hero__ui { display: none; }
   border: 0;
 }
 .map.is-loaded::before,
-.map.is-loaded .map__overlay,
-.map.is-loaded .map__bg,
-.map.is-loaded .ai-tag { display: none; }
+.map.is-loaded .map__overlay { display: none; }
 
 .location__side { display: grid; gap: 20px; align-content: start; }
 .card {

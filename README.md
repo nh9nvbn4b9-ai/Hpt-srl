@@ -24,7 +24,7 @@ assets/
   css/style.css
   js/main.js
   frames/      121 fotogrammi WebP estratti dal video (animazione della Home)
-  img/         immagini (ai-*.webp = generate con AI, hpt-veicoli.webp = foto reale)
+  img/         immagini delle sezioni e foto dei veicoli (hpt-veicoli.webp)
   fonts/       Archivo e Inter, ospitati in locale
 ```
 
@@ -43,4 +43,3 @@ Su GitHub Pages: *Settings → Pages → Deploy from a branch* e scegli il branc
 ## Da completare
 
 - **P.IVA e ragione sociale nel footer.** Per legge vanno indicate sul sito aziendale; inseriscile in `index.html`, nel `footer__bottom`.
-- **Immagini AI.** Sono illustrative e nel sito sono segnalate con l'etichetta "Immagine AI". Puoi sostituirle con foto reali del concessionario.
