@@ -130,7 +130,11 @@
     if (value !== lastValue) { lastValue = value; stage.setAttribute('aria-valuenow', String(value)); }
   };
 
-  // Ammorbidimento indipendente dalla frequenza dello schermo (60/120 Hz)
+  // Ammorbidimento indipendente dalla frequenza dello schermo (60/120 Hz).
+  // SMOOTH più basso = animazione più "pesante"; MAX_SPEED limita la velocità
+  // (avanzamento massimo al secondo: 0.7 = almeno ~1,4 s per l'intera animazione).
+  const SMOOTH = 0.06;
+  const MAX_SPEED = 0.7;
   let lastTime = 0;
   const tick = (now) => {
     const dt = lastTime ? Math.min(now - lastTime, 100) : 16.7;
@@ -141,7 +145,8 @@
       rafId = 0;
       lastTime = 0;
     } else {
-      current += diff * (1 - Math.pow(1 - 0.14, dt / 16.7));
+      const maxStep = (MAX_SPEED * dt) / 1000;
+      current += clamp(diff * (1 - Math.pow(1 - SMOOTH, dt / 16.7)), -maxStep, maxStep);
       rafId = requestAnimationFrame(tick);
     }
     render();
@@ -184,7 +189,7 @@
   // Mouse: la posizione orizzontale sopra l'animazione decide il fotogramma
   const fromPointerX = (clientX) => {
     const r = stage.getBoundingClientRect();
-    const pad = r.width * 0.06; // i bordi raggiungono facilmente inizio e fine
+    const pad = r.width * 0.03; // margine ai bordi per raggiungere inizio e fine
     return (clientX - r.left - pad) / (r.width - pad * 2);
   };
   stage.addEventListener('pointermove', (e) => {
@@ -197,7 +202,7 @@
     if (e.pointerType === 'touch') drag = { x: e.clientX, start: target, w: stage.clientWidth };
   });
   stage.addEventListener('pointermove', (e) => {
-    if (drag && e.pointerType === 'touch') setTarget(drag.start + (e.clientX - drag.x) / (drag.w * 0.85));
+    if (drag && e.pointerType === 'touch') setTarget(drag.start + (e.clientX - drag.x) / (drag.w * 1.3));
   });
   ['pointerup', 'pointercancel'].forEach((type) => stage.addEventListener(type, () => { drag = null; }));
 
@@ -215,6 +220,106 @@
   if ('ResizeObserver' in window) new ResizeObserver(sizeCanvas).observe(stage);
   sizeCanvas();
   loadFrames();
+
+  /* ---------------------------------------------------------
+     Effetto "glass" sul testo della Home: una lente di vetro
+     segue il mouse e ingrandisce le lettere sottostanti
+     --------------------------------------------------------- */
+  const zone = $('.glass-zone');
+  if (zone && canHover && !reduceMotion) {
+    const lens = document.createElement('div');
+    lens.className = 'glass-lens';
+    lens.setAttribute('aria-hidden', 'true');
+    const content = document.createElement('div');
+    content.className = 'glass-lens__content';
+    const copy = document.createElement('div');
+    Array.from(zone.childNodes).forEach((n) => copy.appendChild(n.cloneNode(true)));
+    // nella copia il titolo non resta un <h1>, per non duplicare l'intestazione
+    copy.querySelectorAll('h1').forEach((h) => {
+      const d = document.createElement('div');
+      d.className = h.className;
+      d.innerHTML = h.innerHTML;
+      h.replaceWith(d);
+    });
+    content.appendChild(copy);
+    lens.appendChild(content);
+    zone.appendChild(lens);
+
+    const ZOOM = 1.32;
+    let size = 0;
+    let x = 0; let y = 0;    // posizione attuale (ammorbidita)
+    let tx = 0; let ty = 0;  // posizione del mouse
+    let show = 0; let showTarget = 0;
+    let glassRaf = 0; let glassLast = 0;
+
+    const measure = () => {
+      size = lens.offsetWidth;
+      copy.style.width = `${zone.clientWidth}px`;
+    };
+
+    const frame = (now) => {
+      const dt = glassLast ? Math.min(now - glassLast, 64) : 16.7;
+      glassLast = now;
+      const k = 1 - Math.pow(1 - 0.2, dt / 16.7);
+      const nx = x + (tx - x) * k;
+      const ny = y + (ty - y) * k;
+      const vx = (nx - x) / dt;
+      const vy = (ny - y) / dt;
+      x = nx; y = ny;
+      show += (showTarget - show) * (1 - Math.pow(1 - 0.16, dt / 16.7));
+
+      // leggera deformazione "liquida" nella direzione del movimento
+      const stretch = Math.min(Math.hypot(vx, vy) * 0.09, 0.12);
+      const angle = (Math.atan2(vy, vx) * 180) / Math.PI;
+      const sc = 0.6 + 0.4 * show;
+      lens.style.transform = `translate3d(${(x - size / 2).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px, 0) rotate(${angle.toFixed(1)}deg) scale(${((1 + stretch) * sc).toFixed(3)}, ${((1 - stretch) * sc).toFixed(3)}) rotate(${(-angle).toFixed(1)}deg)`;
+      lens.style.opacity = show.toFixed(3);
+
+      // copia del testo allineata all'originale e ingrandita attorno al centro della lente
+      content.style.transform = `translate3d(${(size / 2 - x).toFixed(1)}px, ${(size / 2 - y).toFixed(1)}px, 0)`;
+      copy.style.transformOrigin = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+      copy.style.transform = `scale(${ZOOM})`;
+
+      const busy = Math.abs(tx - x) > 0.1 || Math.abs(ty - y) > 0.1 || Math.abs(showTarget - show) > 0.004;
+      if (busy) {
+        glassRaf = requestAnimationFrame(frame);
+      } else {
+        glassRaf = 0;
+        glassLast = 0;
+        if (!showTarget) lens.style.visibility = 'hidden';
+      }
+    };
+    const kick = () => { if (!glassRaf) glassRaf = requestAnimationFrame(frame); };
+
+    const pointAt = (e) => {
+      const r = zone.getBoundingClientRect();
+      tx = e.clientX - r.left;
+      ty = e.clientY - r.top;
+    };
+    zone.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      measure();
+      pointAt(e);
+      if (show < 0.05) { x = tx; y = ty; }
+      showTarget = 1;
+      lens.style.visibility = 'visible';
+      zone.classList.add('is-glass');
+      kick();
+    });
+    zone.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      pointAt(e);
+      kick();
+    });
+    const hideLens = () => {
+      showTarget = 0;
+      zone.classList.remove('is-glass');
+      kick();
+    };
+    zone.addEventListener('pointerleave', hideLens);
+    window.addEventListener('scroll', () => { if (showTarget) hideLens(); }, { passive: true });
+    window.addEventListener('resize', measure);
+  }
 
   /* ---------------------------------------------------------
      Header solido + bottone WhatsApp flottante

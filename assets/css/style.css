@@ -565,6 +565,54 @@ html:not(.js) .hero__track { display: none; }
   margin-top: 26px;
 }
 
+/* Effetto "glass": lente di vetro che segue il mouse sul testo */
+.glass-zone { position: relative; }
+.glass-zone.is-glass { cursor: none; }
+.glass-lens {
+  --size: clamp(130px, 11vw, 176px);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.06));
+  -webkit-backdrop-filter: blur(8px) saturate(170%) brightness(0.72);
+  backdrop-filter: blur(8px) saturate(170%) brightness(0.72);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    inset 0 2px 1px -1px rgba(255, 255, 255, 0.75),
+    inset 0 -2px 2px -1px rgba(255, 255, 255, 0.3),
+    inset 4px 0 8px -4px rgba(255, 90, 90, 0.45),
+    inset -4px 0 8px -4px rgba(90, 170, 255, 0.45),
+    inset 0 -14px 24px -14px rgba(255, 255, 255, 0.3),
+    0 24px 50px -14px rgba(0, 0, 0, 0.65),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+  will-change: transform, opacity;
+}
+.glass-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(110% 70% at 28% 8%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 42%),
+    radial-gradient(80% 50% at 70% 104%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%);
+  pointer-events: none;
+}
+.glass-lens__content {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.glass-lens__content > div { position: absolute; left: 0; top: 0; }
+
 /* Invito a scorrere la pagina (solo desktop) */
 .hero__hint {
   position: absolute;
